@@ -27,7 +27,8 @@ const TeacherDailyView = () => {
     courseName: "",
   });
 
-  const BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:5000";
+  const BASE_URL =
+    import.meta.env.VITE_BASE_URL || "https://virtual-class-backend.vercel.app";
   const todayDate = new Date().toISOString().split("T")[0];
 
   // Fetch Teacher ID using logged-in user's email
@@ -67,9 +68,16 @@ const TeacherDailyView = () => {
       setConfirmedClasses(todaysConfirmed); // Store the full confirmed class objects
 
       const dayIndex = new Date().getDay();
-      const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const days = [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+      ];
       setCurrentDay(days[dayIndex]);
-
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {
@@ -104,25 +112,27 @@ const TeacherDailyView = () => {
     });
     return teacherClasses;
   }, [currentDay, routine, currentTeacherId, todayDate]);
-  
+
   // Combine routine classes and extra confirmed classes for display
   const allTodaysClasses = useMemo(() => {
     const combined = [...routineClasses];
-    const routineClassIds = new Set(routineClasses.map(c => c.id));
-    
+    const routineClassIds = new Set(routineClasses.map((c) => c.id));
+
     // Add confirmed classes that are NOT in the base routine
-    confirmedClasses.forEach(confirmedClass => {
-        if (!routineClassIds.has(confirmedClass.id)) {
-            combined.push(confirmedClass);
-        }
+    confirmedClasses.forEach((confirmedClass) => {
+      if (!routineClassIds.has(confirmedClass.id)) {
+        combined.push(confirmedClass);
+      }
     });
-    
+
     return combined;
   }, [routineClasses, confirmedClasses]);
 
-
   // Get unique semesters for the modal dropdown
-  const uniqueSemesters = useMemo(() => [...new Set(routine.map(r => r.semester))], [routine]);
+  const uniqueSemesters = useMemo(
+    () => [...new Set(routine.map((r) => r.semester))],
+    [routine]
+  );
 
   // This function is for confirming classes that are ALREADY in the weekly routine
   const handleConfirmClass = async (classInfo) => {
@@ -140,7 +150,11 @@ const TeacherDailyView = () => {
           await axios.post(`${BASE_URL}/dailyRoutine`, classInfo);
           // Refetch data to update the view
           fetchData();
-          Swal.fire("Class Added!", `${classInfo.course} has been added.`, "success");
+          Swal.fire(
+            "Class Added!",
+            `${classInfo.course} has been added.`,
+            "success"
+          );
         } catch (error) {
           Swal.fire("Error!", "Failed to add class. Try again.", "error");
         }
@@ -171,19 +185,18 @@ const TeacherDailyView = () => {
     try {
       // POST to /dailyRoutine to add it for today
       await axios.post(`${BASE_URL}/dailyRoutine`, newClassData);
-      
+
       Swal.fire("Success", "Extra class has been added for today!", "success");
       setIsModalOpen(false);
       setNewClass({ semester: "", slotIndex: "", courseName: "" }); // Reset form
-      
+
       // Refetch all data to show the newly added class in the list
       fetchData();
-
     } catch (error) {
       console.error("Error adding new class:", error);
       Swal.fire("Error", "Could not add the new class.", "error");
     }
-  }
+  };
 
   if (isLoading) {
     return <div className="text-center py-10">Loading classes...</div>;
@@ -194,7 +207,9 @@ const TeacherDailyView = () => {
       <div className="bg-white p-6 md:p-8 rounded-2xl shadow-xl border border-gray-100">
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h2 className="text-2xl font-bold text-blue-800">Teacher's Daily Agenda</h2>
+            <h2 className="text-2xl font-bold text-blue-800">
+              Teacher's Daily Agenda
+            </h2>
             <p className="text-gray-600 font-semibold">Today is {currentDay}</p>
           </div>
           <button
@@ -209,18 +224,28 @@ const TeacherDailyView = () => {
           {allTodaysClasses.length > 0 ? (
             allTodaysClasses.map((classInfo) => {
               // Check if this class's ID is in the list of confirmed classes for today
-              const isConfirmed = confirmedClasses.some(c => c.id === classInfo.id);
+              const isConfirmed = confirmedClasses.some(
+                (c) => c.id === classInfo.id
+              );
               return (
                 <div
                   key={classInfo.id}
                   className={`flex items-center justify-between p-4 rounded-xl transition-all duration-300 ${
-                    isConfirmed ? "bg-green-100 border-l-4 border-green-500" : "bg-gray-50 border-l-4 border-gray-300"
+                    isConfirmed
+                      ? "bg-green-100 border-l-4 border-green-500"
+                      : "bg-gray-50 border-l-4 border-gray-300"
                   }`}
                 >
                   <div>
-                    <p className="font-bold text-lg text-gray-800">{classInfo.course}</p>
-                    <p className="text-sm text-gray-600">{classInfo.semester}</p>
-                    <p className="text-sm font-medium text-blue-600">{classInfo.time}</p>
+                    <p className="font-bold text-lg text-gray-800">
+                      {classInfo.course}
+                    </p>
+                    <p className="text-sm text-gray-600">
+                      {classInfo.semester}
+                    </p>
+                    <p className="text-sm font-medium text-blue-600">
+                      {classInfo.time}
+                    </p>
                   </div>
                   <button
                     onClick={() => handleConfirmClass(classInfo)}
@@ -248,29 +273,82 @@ const TeacherDailyView = () => {
       {isModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
           <div className="bg-white p-8 rounded-lg shadow-2xl w-full max-w-md">
-            <h3 className="text-2xl font-bold mb-6 text-center">Add Extra Class for Today</h3>
+            <h3 className="text-2xl font-bold mb-6 text-center">
+              Add Extra Class for Today
+            </h3>
             <form onSubmit={handleAddNewClass} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700">Semester</label>
-                <select name="semester" value={newClass.semester} onChange={(e) => setNewClass({...newClass, semester: e.target.value})} required className="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                <label className="block text-sm font-medium text-gray-700">
+                  Semester
+                </label>
+                <select
+                  name="semester"
+                  value={newClass.semester}
+                  onChange={(e) =>
+                    setNewClass({ ...newClass, semester: e.target.value })
+                  }
+                  required
+                  className="mt-1 block w-full p-2 border border-gray-300 rounded-md"
+                >
                   <option value="">Select Semester</option>
-                  {uniqueSemesters.map(s => <option key={s} value={s}>{s}</option>)}
+                  {uniqueSemesters.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700">Time Slot</label>
-                <select name="slotIndex" value={newClass.slotIndex} onChange={(e) => setNewClass({...newClass, slotIndex: e.target.value})} required className="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                <label className="block text-sm font-medium text-gray-700">
+                  Time Slot
+                </label>
+                <select
+                  name="slotIndex"
+                  value={newClass.slotIndex}
+                  onChange={(e) =>
+                    setNewClass({ ...newClass, slotIndex: e.target.value })
+                  }
+                  required
+                  className="mt-1 block w-full p-2 border border-gray-300 rounded-md"
+                >
                   <option value="">Select Time Slot</option>
-                  {timeSlots.map((ts, index) => <option key={ts} value={index}>{ts}</option>)}
+                  {timeSlots.map((ts, index) => (
+                    <option key={ts} value={index}>
+                      {ts}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700">Course Name (e.g., CSE-101)</label>
-                <input type="text" name="courseName" value={newClass.courseName} onChange={(e) => setNewClass({...newClass, courseName: e.target.value})} placeholder="Course Name" required className="mt-1 block w-full p-2 border border-gray-300 rounded-md" />
+                <label className="block text-sm font-medium text-gray-700">
+                  Course Name (e.g., CSE-101)
+                </label>
+                <input
+                  type="text"
+                  name="courseName"
+                  value={newClass.courseName}
+                  onChange={(e) =>
+                    setNewClass({ ...newClass, courseName: e.target.value })
+                  }
+                  placeholder="Course Name"
+                  required
+                  className="mt-1 block w-full p-2 border border-gray-300 rounded-md"
+                />
               </div>
               <div className="flex justify-end gap-4 pt-4">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="px-6 py-2 rounded-md text-gray-700 bg-gray-200 hover:bg-gray-300">Cancel</button>
-                <button type="submit" className="px-6 py-2 rounded-md text-white bg-indigo-600 hover:bg-indigo-700">Add Class</button>
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-6 py-2 rounded-md text-gray-700 bg-gray-200 hover:bg-gray-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2 rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+                >
+                  Add Class
+                </button>
               </div>
             </form>
           </div>

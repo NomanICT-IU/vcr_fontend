@@ -31,7 +31,9 @@ const FixedRoutine = () => {
   useEffect(() => {
     const fetchRoutine = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/routine");
+        const res = await axios.get(
+          "https://virtual-class-backend.vercel.app/routine"
+        );
         const data = res.data;
 
         // Group by semester
@@ -96,9 +98,13 @@ const FixedRoutine = () => {
               <tbody>
                 {routineData[selectedSemester]?.map((row, idx) => (
                   <tr key={idx} className="hover:bg-blue-50 transition">
-                    <td className="border px-4 py-2 font-semibold">{row.day}</td>
+                    <td className="border px-4 py-2 font-semibold">
+                      {row.day}
+                    </td>
                     {row.slots.map((slot, i) => (
-                      <td key={i} className="border px-4 py-2">{slot}</td>
+                      <td key={i} className="border px-4 py-2">
+                        {slot}
+                      </td>
                     ))}
                   </tr>
                 ))}
@@ -109,7 +115,9 @@ const FixedRoutine = () => {
 
         {/* Teachers */}
         <div className="bg-gray-50 rounded-2xl shadow-xl border border-gray-100 p-4 max-h-[500px] overflow-y-auto">
-          <h3 className="text-xl font-semibold mb-4 text-gray-700 text-center">Teachers</h3>
+          <h3 className="text-xl font-semibold mb-4 text-gray-700 text-center">
+            Teachers
+          </h3>
           <ul className="space-y-2">
             {teachersList.map((teacher, index) => (
               <li
@@ -118,7 +126,8 @@ const FixedRoutine = () => {
               >
                 <span className="font-bold text-blue-600">{index + 1}.</span>
                 <span>
-                  <span className="font-semibold">{teacher.short}:</span> {teacher.full}
+                  <span className="font-semibold">{teacher.short}:</span>{" "}
+                  {teacher.full}
                 </span>
               </li>
             ))}

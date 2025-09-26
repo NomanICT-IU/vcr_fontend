@@ -14,7 +14,9 @@ const Navbar = () => {
     if (user?.email) {
       const fetchUserRole = async () => {
         try {
-          const response = await fetch("http://localhost:5000/users");
+          const response = await fetch(
+            "https://virtual-class-backend.vercel.app/users"
+          );
           const allUsers = await response.json();
           const currentUser = allUsers.find(
             (dbUser) => dbUser.email === user.email
